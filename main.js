@@ -3,13 +3,26 @@
  * Paste entire file into DevTools Console (F12) on the trading platform page.
  */
 (function () {
+  if (window.__QX999_STOP__) {
+    try {
+      window.__QX999_STOP__();
+    } catch {
+      /* ignore */
+    }
+  }
   if (window.__QX999_ACTIVE__) {
-    console.warn("QX999 already running.");
-    return;
+    delete window.__QX999_ACTIVE__;
   }
 
-  const QX999_PASSWORD = "tradereyasin7";
+  // ——— Sudhu ei 4ta value change korlei hobe ———
+  const BOT_NAME = "SERU VAI";
+  const BOT_PASSWORD = "tradereyasin7";
+  const IMAGE_LINK = "https://i.postimg.cc/qM9rPDKY/IMG-20261128-114536-889.jpg";
+  const SETTING_NAME = "SERU VAI";
+  // ——————————————————————————————————————————
+
   const PW_STORAGE_KEY = "qx999_saved_password";
+  const STORAGE_KEY = "qx999_settings_v1";
 
   function getSavedPassword() {
     try {
@@ -106,20 +119,20 @@
         font-weight: 600;
       }
     `;
-    document.head.appendChild(loginStyle);
+    (document.head || document.documentElement).appendChild(loginStyle);
 
     const overlay = document.createElement("div");
     overlay.id = "qx999-login-overlay";
     overlay.innerHTML = `
       <div id="qx999-login-box">
-        <h3>SERU VAI Login</h3>
+        <h3>${SETTING_NAME} Login</h3>
         <p>Enter password to continue</p>
         <input id="qx999-login-input" type="password" autocomplete="current-password" />
         <button type="button" id="qx999-login-btn">Enter</button>
         <p id="qx999-login-err"></p>
       </div>
     `;
-    document.body.appendChild(overlay);
+    (document.body || document.documentElement).appendChild(overlay);
 
     const input = overlay.querySelector("#qx999-login-input");
     const errEl = overlay.querySelector("#qx999-login-err");
@@ -128,7 +141,7 @@
 
     function tryLogin() {
       const pw = input.value;
-      if (pw === QX999_PASSWORD) {
+      if (pw === BOT_PASSWORD) {
         rememberPassword(pw);
         overlay.remove();
         loginStyle.remove();
@@ -157,9 +170,6 @@
   function initQX999() {
     window.__QX999_ACTIVE__ = true;
 
-    const LOGO_URL = "https://i.postimg.cc/qM9rPDKY/IMG-20261128-114536-889.jpg";
-    const LABEL = "SERU VAI";
-    const STORAGE_KEY = "qx999_settings_v1";
     const TAP_REQUIRED = 3;
     const TAP_SETTLE_MS = 380;
     const TAP_SEQUENCE_MS = 650;
@@ -225,6 +235,7 @@
     let settings = loadSettings();
 
     const style = document.createElement("style");
+    style.id = "qx999-main-style";
     style.textContent = `
       #qx999-widget {
         position: fixed;
@@ -473,7 +484,7 @@
         touch-action: manipulation;
       }
     `;
-    document.head.appendChild(style);
+    (document.head || document.documentElement).appendChild(style);
 
     const scanOverlay = document.createElement("div");
     scanOverlay.id = "qx999-scan-overlay";
@@ -486,7 +497,7 @@
     const panel = document.createElement("div");
     panel.id = "qx999-panel";
     panel.innerHTML = `
-      <h3>SERU VAI Settings</h3>
+      <h3>${SETTING_NAME} Settings</h3>
       <div class="qx999-row">
         <label>Scan delay (seconds)</label>
         <input id="qx999-delay-input" class="qx999-time-input qx999-input-block" type="number" min="1" max="120" step="1" />
@@ -550,15 +561,6 @@
       saveStatus.textContent = "";
     }
 
-    function showSaveStatus(msg, isError) {
-      saveStatus.textContent = msg;
-      saveStatus.style.color = isError ? "#ff6b6b" : "#00ff66";
-      if (saveStatusTimer) clearTimeout(saveStatusTimer);
-      saveStatusTimer = setTimeout(() => {
-        saveStatus.textContent = "";
-      }, 2500);
-    }
-
     function parseDelayInput() {
       const n = Number(String(delayInput.value).trim());
       if (!Number.isFinite(n) || n < 1) return defaults.delaySec;
@@ -581,7 +583,7 @@
       syncPanelUI();
       closePanel();
       console.log(
-        "QX999: settings saved | delay:",
+        `${BOT_NAME}: settings saved | delay:`,
         settings.delaySec + "s",
         "| after-trade:",
         settings.afterTradeScanSec === 0
@@ -632,8 +634,8 @@
     const widget = document.createElement("div");
     widget.id = "qx999-widget";
     widget.innerHTML = `
-      <div id="qx999-logo-wrap"><img src="${LOGO_URL}" alt="${LABEL}" draggable="false" /></div>
-      <span id="qx999-label">${LABEL}</span>
+      <div id="qx999-logo-wrap"><img src="${IMAGE_LINK}" alt="${BOT_NAME}" draggable="false" /></div>
+      <span id="qx999-label">${BOT_NAME}</span>
     `;
     document.body.appendChild(widget);
 
@@ -666,14 +668,14 @@
       const btn = pickTradeButton();
       if (!btn) {
         console.error(
-          "QX999: trade button not found for direction:",
+          `${BOT_NAME}: trade button not found for direction:`,
           settings.direction
         );
         return false;
       }
       btn.click();
       const side = btn.classList.contains("JQZcs") ? "UP" : "DOWN";
-      console.log("QX999 trade:", side, "| mode:", settings.direction);
+      console.log(`${BOT_NAME} trade:`, side, "| mode:", settings.direction);
       return true;
     }
 
@@ -693,7 +695,7 @@
         if (scanActive) {
           stopScanSession();
           console.log(
-            "QX999: scan auto-stopped after trade (" +
+            `${BOT_NAME}: scan auto-stopped after trade (` +
               settings.afterTradeScanSec +
               "s)"
           );
@@ -857,12 +859,12 @@
       style.remove();
       delete window.__QX999_ACTIVE__;
       delete window.__QX999_STOP__;
-      console.log("QX999 removed.");
+      console.log(`${BOT_NAME} removed.`);
     };
 
     syncPanelUI();
     console.log(
-      "QX999 loaded — 1 tap: scan+trade | 1 tap: stop scan | 3 taps: settings | delay:",
+      `${BOT_NAME} loaded — 1 tap: scan+trade | 1 tap: stop scan | 3 taps: settings | delay:`,
       settings.delaySec + "s",
       "| after-trade scan:",
       settings.afterTradeScanSec === 0
@@ -873,5 +875,15 @@
     );
   }
 
-  showPasswordGate(initQX999);
+  function startGate() {
+    if (document.body) {
+      showPasswordGate(initQX999);
+    } else {
+      window.addEventListener("DOMContentLoaded", () => showPasswordGate(initQX999), {
+        once: true,
+      });
+    }
+  }
+
+  startGate();
 })();
